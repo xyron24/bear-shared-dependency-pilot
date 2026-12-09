@@ -37,6 +37,8 @@ python3 scripts/enrich_risk.py
 
 This filters `data/shared_inventory.csv` to dependencies shared by 2 or more root projects, queries the OSV batch API per exact PURL, resolves each package to its GitHub repository via PyPI/npm metadata, fetches OpenSSF Scorecard results, and writes `data/shared_weak_points.csv`.
 
-## Next steps
+## Findings and Data
 
-1. Write a short findings report summarizing Q3 shared weak points, version-split behavior, and GUAC graph mapping (`PkgName` vs. `PkgVersion`).
+- Summary report and GUAC graph mapping: [REPORT.md](REPORT.md)
+- All 256 parsed dependencies: `data/shared_inventory.csv`
+- Enriched 31 shared dependencies (`root_count >= 2`): `data/shared_weak_points.csv`
