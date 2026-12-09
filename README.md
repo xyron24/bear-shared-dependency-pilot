@@ -29,7 +29,14 @@ python3 scripts/parse_shared.py
 
 This parses the 12 CycloneDX SBOMs, normalizes PURLs (decoding `%40` scoped npm names and PEP 503 PyPI names), skips the root entries, and writes `data/shared_inventory.csv` with per-package root fan-in and version counts.
 
+### 3. Enrich shared dependencies with OSV and Scorecard
+
+```bash
+python3 scripts/enrich_risk.py
+```
+
+This filters `data/shared_inventory.csv` to dependencies shared by 2 or more root projects, queries the OSV batch API per exact PURL, resolves each package to its GitHub repository via PyPI/npm metadata, fetches OpenSSF Scorecard results, and writes `data/shared_weak_points.csv`.
+
 ## Next steps
 
-1. Enrich the shared dependencies with OSV advisories and OpenSSF Scorecard results.
-2. Document findings and how the schema maps into GUAC (`PkgName` vs. `PkgVersion`).
+1. Write a short findings report summarizing Q3 shared weak points, version-split behavior, and GUAC graph mapping (`PkgName` vs. `PkgVersion`).
