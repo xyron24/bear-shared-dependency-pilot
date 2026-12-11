@@ -37,8 +37,18 @@ python3 scripts/enrich_risk.py
 
 This filters `data/shared_inventory.csv` to dependencies shared by 2 or more root projects, queries the OSV batch API per exact PURL, resolves each package to its GitHub repository via PyPI/npm metadata, fetches OpenSSF Scorecard results, and writes `data/shared_weak_points.csv`.
 
+### 4. Run live GUAC v1.1.0 ingestion and compare with direct APIs
+
+```bash
+./scripts/run_guac_check.sh
+```
+
+Ingests the 12 SBOMs into a local in-memory GUAC `v1.1.0` server (`--add-vuln-on-ingest --add-depsdev-on-ingest`), queries the live GraphQL endpoint via `scripts/query_guac_q3.py`, and writes `data/guac_comparison.csv`. See [guac/README.md](guac/README.md) for the exact compatibility and data-drift findings.
+
 ## Findings and Data
 
 - Summary report and GUAC graph mapping: [REPORT.md](REPORT.md)
+- Live GUAC v1.1.0 ingestion notes and queries: [guac/README.md](guac/README.md), [guac/queries.graphql](guac/queries.graphql)
 - All 256 parsed dependencies: `data/shared_inventory.csv`
 - Enriched 31 shared dependencies (`root_count >= 2`): `data/shared_weak_points.csv`
+- Direct API vs. GUAC `v1.1.0` comparison: `data/guac_comparison.csv`

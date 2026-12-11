@@ -1,0 +1,85 @@
+# Real GraphQL queries run against a local GUAC v1.1.0 server
+# (guacgql --gql-backend=keyvalue --kv-store=memmap) after ingesting
+# the 12 Syft CycloneDX 1.6 SBOMs with --add-vuln-on-ingest --add-depsdev-on-ingest.
+
+# 1. Verify ingested SBOMs
+query ListSBOMs {
+  HasSBOM(hasSBOMSpec: {}) {
+    uri
+    subject {
+      __typename
+      ... on Package {
+        type
+        namespaces {
+          namespace
+          names {
+            name
+            versions { version }
+          }
+        }
+      }
+    }
+  }
+}
+
+# 2. Check package -> source repo mappings (HasSourceAt)
+query ListSources {
+  HasSourceAt(hasSourceAtSpec: {}) {
+    package {
+      type
+      namespaces {
+        namespace
+        names {
+          name
+          versions { version }
+        }
+      }
+    }
+    source {
+      namespaces {
+        namespace
+        names { name }
+      }
+    }
+  }
+}
+
+# 3. Check Scorecard certifications attached to source repos
+query ListScorecards {
+  scorecards(scorecardSpec: {}) {
+    source {
+      namespaces {
+        namespace
+        names { name }
+      }
+    }
+    scorecard {
+      aggregateScore
+      timeScanned
+      checks {
+        check
+        score
+      }
+    }
+  }
+}
+
+# 4. Check version-specific OSV vulnerabilities (CertifyVuln)
+query CheckMinimatchVulns {
+  CertifyVuln(certifyVulnSpec: { package: { name: "minimatch" } }) {
+    package {
+      type
+      namespaces {
+        namespace
+        names {
+          name
+          versions { version }
+        }
+      }
+    }
+    vulnerability {
+      type
+      vulnerabilityIDs { vulnerabilityID }
+    }
+  }
+}
