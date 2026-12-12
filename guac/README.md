@@ -19,6 +19,8 @@ To verify the full 4-tool stack (`Syft -> GUAC -> OSV + Scorecard`) end-to-end, 
 - `CertifyScorecard`: 186
 - `CertifyVuln`: 288 total (4 active OSV hits: 2 on `minimatch@10.2.6`, 2 on `glob@13.0.7`)
 
+![Direct Scorecard API vs GUAC v1.1.0 Scorecard Comparison](../charts/q3_shared_risk.png)
+
 ## Four Pipeline Issues Caught by Running GUAC Live
 
 ### 1. Syft v1.57.2 CycloneDX 1.7 rejected by released GUAC v1.1.0

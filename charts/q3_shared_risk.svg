@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="652" viewBox="0 0 1020 652">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 12px; fill: #475569; }
+  .pkg { font-size: 12.5px; font-weight: 600; fill: #1e293b; }
+  .eco { font-size: 10.5px; fill: #64748b; }
+  .note { font-size: 11px; fill: #334155; }
+  .note-alert { font-size: 11px; font-weight: 600; fill: #b91c1c; }
+  .axis { font-size: 11px; fill: #475569; }
+  .val { font-size: 10px; font-weight: 700; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }
+</style>
+<rect width="1020" height="652" fill="#ffffff" rx="8"/>
+<text x="24" y="34" class="title">Q3 Shared Dependencies: Direct Scorecard API vs. GUAC v1.1.0 (deps.dev)</text>
+<text x="24" y="54" class="subtitle">12-project Syft SBOM pilot (6 PyPI, 6 npm) | Comparing Dec 2026 live Scorecard API against GUAC 2026-08-24 cache</text>
+<circle cx="30" cy="78" r="5.5" fill="#2563eb"/>
+<text x="42" y="82" class="axis">Direct Scorecard API (Dec 2026)</text>
+<polygon points="240,72 246,78 240,84 234,78" fill="#ea580c"/>
+<text x="252" y="82" class="axis">GUAC v1.1.0 deps.dev (2026-08-24)</text>
+<line x1="472" y1="78" x2="494" y2="78" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="500" y="82" class="axis">Score = 5.0 reference cutoff</text>
+<rect x="16" y="108.0" width="988" height="40" fill="#f8fafc"/>
+<rect x="16" y="188.0" width="988" height="40" fill="#f8fafc"/>
+<rect x="16" y="268.0" width="988" height="40" fill="#f8fafc"/>
+<rect x="16" y="348.0" width="988" height="40" fill="#f8fafc"/>
+<rect x="16" y="428.0" width="988" height="40" fill="#f8fafc"/>
+<rect x="16" y="508.0" width="988" height="40" fill="#f8fafc"/>
+<line x1="185.0" y1="102" x2="185.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="185.0" y="606" text-anchor="middle" class="axis">0</text>
+<line x1="293.0" y1="102" x2="293.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="293.0" y="606" text-anchor="middle" class="axis">2</text>
+<line x1="401.0" y1="102" x2="401.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="401.0" y="606" text-anchor="middle" class="axis">4</text>
+<line x1="509.0" y1="102" x2="509.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="509.0" y="606" text-anchor="middle" class="axis">6</text>
+<line x1="617.0" y1="102" x2="617.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="617.0" y="606" text-anchor="middle" class="axis">8</text>
+<line x1="725.0" y1="102" x2="725.0" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+<text x="725.0" y="606" text-anchor="middle" class="axis">10</text>
+<line x1="455.0" y1="102" x2="455.0" y2="588" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="455.0" y="606" text-anchor="middle" class="axis" style="fill:#dc2626;font-weight:600">5.0</text>
+<text x="455.0" y="626" text-anchor="middle" class="axis">OpenSSF Scorecard Aggregate Score (0 to 10)</text>
+<text x="171" y="127.0" text-anchor="end" class="pkg">debug</text>
+<text x="171" y="140.0" text-anchor="end" class="eco">npm</text>
+<circle cx="336.2" cy="128.0" r="6" fill="#2563eb"/>
+<text x="336.2" y="117.0" text-anchor="middle" class="val" fill="#1d4ed8">2.8</text>
+<text x="741" y="132.0" class="note-alert">4/6 roots | dropped by GUAC (git://)</text>
+<text x="171" y="167.0" text-anchor="end" class="pkg">ms</text>
+<text x="171" y="180.0" text-anchor="end" class="eco">npm</text>
+<line x1="455.0" y1="168.0" x2="455.0" y2="168.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="455.0" cy="168.0" r="6" fill="#2563eb"/>
+<text x="455.0" y="156.0" text-anchor="middle" class="val" fill="#1d4ed8">5.0</text>
+<polygon points="455.0,161.5 461.5,168.0 455.0,174.5 448.5,168.0" fill="#ea580c"/>
+<text x="455.0" y="184.0" text-anchor="middle" class="val" fill="#c2410c">5.0</text>
+<text x="741" y="172.0" class="note">4/6 roots</text>
+<text x="171" y="207.0" text-anchor="end" class="pkg">fast-deep-equal</text>
+<text x="171" y="220.0" text-anchor="end" class="eco">npm</text>
+<line x1="309.2" y1="208.0" x2="309.2" y2="208.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="309.2" cy="208.0" r="6" fill="#2563eb"/>
+<text x="309.2" y="196.0" text-anchor="middle" class="val" fill="#1d4ed8">2.3</text>
+<polygon points="309.2,201.5 315.7,208.0 309.2,214.5 302.7,208.0" fill="#ea580c"/>
+<text x="309.2" y="224.0" text-anchor="middle" class="val" fill="#c2410c">2.3</text>
+<text x="741" y="212.0" class="note">lowest scored shared dep</text>
+<text x="171" y="247.0" text-anchor="end" class="pkg">json-schema-traverse</text>
+<text x="171" y="260.0" text-anchor="end" class="eco">npm</text>
+<line x1="347.0" y1="248.0" x2="347.0" y2="248.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="347.0" cy="248.0" r="6" fill="#2563eb"/>
+<text x="347.0" y="236.0" text-anchor="middle" class="val" fill="#1d4ed8">3.0</text>
+<polygon points="347.0,241.5 353.5,248.0 347.0,254.5 340.5,248.0" fill="#ea580c"/>
+<text x="347.0" y="264.0" text-anchor="middle" class="val" fill="#c2410c">3.0</text>
+<text x="741" y="252.0" class="note">2 versions (0.4.1, 1.0.0)</text>
+<text x="171" y="287.0" text-anchor="end" class="pkg">has-symbols</text>
+<text x="171" y="300.0" text-anchor="end" class="eco">npm</text>
+<circle cx="390.2" cy="288.0" r="6" fill="#2563eb"/>
+<text x="390.2" y="277.0" text-anchor="middle" class="val" fill="#1d4ed8">3.8</text>
+<text x="741" y="292.0" class="note-alert">dropped by GUAC (git://)</text>
+<text x="171" y="327.0" text-anchor="end" class="pkg">ajv</text>
+<text x="171" y="340.0" text-anchor="end" class="eco">npm</text>
+<line x1="444.2" y1="328.0" x2="444.2" y2="328.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="444.2" cy="328.0" r="6" fill="#2563eb"/>
+<text x="444.2" y="316.0" text-anchor="middle" class="val" fill="#1d4ed8">4.8</text>
+<polygon points="444.2,321.5 450.7,328.0 444.2,334.5 437.7,328.0" fill="#ea580c"/>
+<text x="444.2" y="344.0" text-anchor="middle" class="val" fill="#c2410c">4.8</text>
+<text x="741" y="332.0" class="note">2 versions (6.15.0, 8.20.0)</text>
+<text x="171" y="367.0" text-anchor="end" class="pkg">minimatch</text>
+<text x="171" y="380.0" text-anchor="end" class="eco">npm</text>
+<line x1="514.4" y1="368.0" x2="487.4" y2="368.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="514.4" cy="368.0" r="6" fill="#2563eb"/>
+<text x="514.4" y="356.0" text-anchor="middle" class="val" fill="#1d4ed8">6.1</text>
+<polygon points="487.4,361.5 493.9,368.0 487.4,374.5 480.9,368.0" fill="#ea580c"/>
+<text x="487.4" y="384.0" text-anchor="middle" class="val" fill="#c2410c">5.6</text>
+<text x="741" y="372.0" class="note-alert">2 OSV on 10.2.6; 0 on 11.0.12</text>
+<text x="171" y="407.0" text-anchor="end" class="pkg">hasown</text>
+<text x="171" y="420.0" text-anchor="end" class="eco">npm</text>
+<polygon points="401.0,401.5 407.5,408.0 401.0,414.5 394.5,408.0" fill="#ea580c"/>
+<text x="401.0" y="397.0" text-anchor="middle" class="val" fill="#c2410c">4.0</text>
+<text x="741" y="412.0" class="note">404 direct (hasOwn) -&gt; 4.0 GUAC</text>
+<text x="171" y="447.0" text-anchor="end" class="pkg">mime-db</text>
+<text x="171" y="460.0" text-anchor="end" class="eco">npm</text>
+<line x1="541.4" y1="448.0" x2="498.2" y2="448.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="541.4" cy="448.0" r="6" fill="#2563eb"/>
+<text x="541.4" y="436.0" text-anchor="middle" class="val" fill="#1d4ed8">6.6</text>
+<polygon points="498.2,441.5 504.7,448.0 498.2,454.5 491.7,448.0" fill="#ea580c"/>
+<text x="498.2" y="464.0" text-anchor="middle" class="val" fill="#c2410c">5.8</text>
+<text x="741" y="452.0" class="note">2 versions | -0.8 stale cache</text>
+<text x="171" y="487.0" text-anchor="end" class="pkg">python-dateutil</text>
+<text x="171" y="500.0" text-anchor="end" class="eco">pypi</text>
+<line x1="541.4" y1="488.0" x2="422.6" y2="488.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="541.4" cy="488.0" r="6" fill="#2563eb"/>
+<text x="541.4" y="476.0" text-anchor="middle" class="val" fill="#1d4ed8">6.6</text>
+<polygon points="422.6,481.5 429.1,488.0 422.6,494.5 416.1,488.0" fill="#ea580c"/>
+<text x="422.6" y="504.0" text-anchor="middle" class="val" fill="#c2410c">4.4</text>
+<text x="741" y="492.0" class="note-alert">2 versions | flips across 5.0</text>
+<text x="171" y="527.0" text-anchor="end" class="pkg">markupsafe</text>
+<text x="171" y="540.0" text-anchor="end" class="eco">pypi</text>
+<line x1="579.2" y1="528.0" x2="487.4" y2="528.0" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="579.2" cy="528.0" r="6" fill="#2563eb"/>
+<text x="579.2" y="516.0" text-anchor="middle" class="val" fill="#1d4ed8">7.3</text>
+<polygon points="487.4,521.5 493.9,528.0 487.4,534.5 480.9,528.0" fill="#ea580c"/>
+<text x="487.4" y="544.0" text-anchor="middle" class="val" fill="#c2410c">5.6</text>
+<text x="741" y="532.0" class="note">-1.7 stale cache</text>
+<text x="171" y="567.0" text-anchor="end" class="pkg">click</text>
+<text x="171" y="580.0" text-anchor="end" class="eco">pypi</text>
+<polygon points="584.6,561.5 591.1,568.0 584.6,574.5 578.1,568.0" fill="#ea580c"/>
+<text x="584.6" y="557.0" text-anchor="middle" class="val" fill="#c2410c">7.4</text>
+<text x="741" y="572.0" class="note">404 direct -&gt; 7.4 GUAC</text>
+</svg>

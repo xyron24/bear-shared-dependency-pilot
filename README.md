@@ -47,8 +47,11 @@ Ingests the 12 SBOMs into a local in-memory GUAC `v1.1.0` server (`--add-vuln-on
 
 ## Findings and Data
 
+![Direct Scorecard API vs GUAC v1.1.0 Scorecard Comparison](charts/q3_shared_risk.png)
+
 - Summary report and GUAC graph mapping: [REPORT.md](REPORT.md)
 - Live GUAC v1.1.0 ingestion notes and queries: [guac/README.md](guac/README.md), [guac/queries.graphql](guac/queries.graphql)
+- Chart generator: `python3 scripts/plot_findings.py` -> `charts/q3_shared_risk.svg` / `charts/q3_shared_risk.png`
 - All 256 parsed dependencies: `data/shared_inventory.csv`
 - Enriched 31 shared dependencies (`root_count >= 2`): `data/shared_weak_points.csv`
 - Direct API vs. GUAC `v1.1.0` comparison: `data/guac_comparison.csv`
