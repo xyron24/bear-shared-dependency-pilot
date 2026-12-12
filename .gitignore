@@ -1,5 +1,6 @@
 .tmp-envs/
 .tmp-guac/
+.tmp-go/
 __pycache__/
 *.pyc
 .DS_Store

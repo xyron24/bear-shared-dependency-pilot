@@ -31,6 +31,8 @@ def norm_pkg(eco, ns, name):
     full = f"{ns}/{name}" if ns else name
     if eco == "pypi":
         return full.lower().replace("_", "-")
+    if eco == "golang":
+        return full.lower()
     return full
 
 
@@ -107,7 +109,8 @@ def main():
     for r in direct_rows:
         eco = r["ecosystem"]
         pkg = r["package"]
-        guac_sources = sorted(pkg_to_sources.get((eco, pkg), set()))
+        lookup_pkg = pkg.lower() if eco == "golang" else pkg
+        guac_sources = sorted(pkg_to_sources.get((eco, lookup_pkg), set()))
         guac_sc_score = ""
         guac_sc_date = ""
         for s in guac_sources:
@@ -117,7 +120,7 @@ def main():
 
         direct_sc = r["scorecard_score"] or r["scorecard_status"]
         guac_sc_label = str(guac_sc_score) if guac_sc_score != "" else ("no_scorecard" if guac_sources else "no_source")
-        guac_osv = ";".join(sorted(pkg_to_vulns.get((eco, pkg), set())))
+        guac_osv = ";".join(sorted(pkg_to_vulns.get((eco, lookup_pkg), set())))
 
         out_row = {
             "ecosystem": eco,
@@ -145,7 +148,7 @@ def main():
         f"GUAC totals: HasSBOM={len(sboms)} IsDependency={len(deps)} "
         f"HasSourceAt={len(hsa_rows)} scorecards={len(sc_rows)} CertifyVuln={len(vuln_rows)}"
     )
-    print(f"\nComparison across 31 shared packages ({len(diffs)} Scorecard differences between Direct API and GUAC deps.dev):")
+    print(f"\nComparison across {len(direct_rows)} shared packages ({len(diffs)} Scorecard differences between Direct API and GUAC deps.dev):")
     for d in diffs:
         print(
             f"  [{d['ecosystem']:4s}] {d['package']:24s} | direct={d['direct_scorecard']:8s} ({d['direct_repo']}) "
