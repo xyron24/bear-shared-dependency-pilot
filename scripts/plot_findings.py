@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clean SVG chart comparing Direct Scorecard API vs GUAC v1.1.0 for key Q3 shared deps."""
+"""Generate a classic two-panel notebook-style SVG chart for Q3 shared deps (Direct API vs GUAC v1.1.0)."""
 
 import csv
 import os
@@ -10,24 +10,22 @@ DIRECT_CSV = os.path.join(ROOT_DIR, "data", "shared_weak_points.csv")
 GUAC_CSV = os.path.join(ROOT_DIR, "data", "guac_comparison.csv")
 OUT_SVG = os.path.join(ROOT_DIR, "charts", "q3_shared_risk.svg")
 
-# Focused subset highlighting high fan-in, low scores, version splits, OSV hits, and GUAC drift/drops.
-SELECTED = [
-    ("npm", "debug", "4/6 roots | dropped by GUAC (git://)"),
-    ("npm", "ms", "4/6 roots"),
-    ("npm", "fast-deep-equal", "lowest scored shared dep"),
-    ("npm", "json-schema-traverse", "2 versions (0.4.1, 1.0.0)"),
-    ("npm", "has-symbols", "dropped by GUAC (git://)"),
-    ("npm", "ajv", "2 versions (6.15.0, 8.20.0)"),
-    ("npm", "minimatch", "2 OSV on 10.2.6; 0 on 11.0.12"),
-    ("npm", "hasown", "404 direct (hasOwn) -> 4.0 GUAC"),
-    ("npm", "mime-db", "2 versions | -0.8 stale cache"),
-    ("pypi", "python-dateutil", "2 versions | flips across 5.0"),
-    ("pypi", "markupsafe", "-1.7 stale cache"),
-    ("pypi", "click", "404 direct -> 7.4 GUAC"),
+# Key shared deps showing fan-in, git:// drops, stale-cache drift, and direct 404 reversals.
+PACKAGES = [
+    ("npm", "debug", "debug*"),
+    ("npm", "fast-deep-equal", "fast-deep-eq"),
+    ("npm", "json-schema-traverse", "json-schema-tr"),
+    ("npm", "has-symbols", "has-symbols"),
+    ("npm", "ajv", "ajv"),
+    ("npm", "minimatch", "minimatch+"),
+    ("npm", "hasown", "hasown"),
+    ("pypi", "python-dateutil", "py-dateutil"),
+    ("pypi", "markupsafe", "markupsafe"),
+    ("pypi", "click", "click"),
 ]
 
 
-def parse_float(val):
+def to_float(val):
     try:
         return float(val)
     except (TypeError, ValueError):
@@ -45,107 +43,160 @@ def main():
         for r in csv.DictReader(f):
             guac[(r["ecosystem"], r["package"])] = r
 
-    width = 1020
-    margin_left = 185
-    margin_right = 295
-    plot_w = width - margin_left - margin_right
-    top_y = 108
-    row_h = 40
-    bottom_pad = 64
-    height = top_y + len(SELECTED) * row_h + bottom_pad
+    # Compute Panel B totals directly from CSVs
+    total_shared = len(direct)
+    direct_scored = sum(1 for r in direct.values() if r["scorecard_status"] == "ok")
+    guac_scored = sum(1 for r in guac.values() if to_float(r["guac_scorecard"]) is not None)
+    guac_no_source = sum(1 for r in guac.values() if r["guac_scorecard"] == "no_source")
+    guac_no_sc = sum(1 for r in guac.values() if r["guac_scorecard"] == "no_scorecard")
 
-    def x_for(score):
-        return margin_left + (score / 10.0) * plot_w
+    W, H = 1040, 520
+
+    # Panel A (Left): Vertical grouped bar chart
+    ax1_x0, ax1_y0 = 64, 78
+    ax1_w, ax1_h = 620, 290
+    ax1_y1 = ax1_y0 + ax1_h
+
+    # Panel B (Right): Coverage breakdown horizontal bars
+    ax2_x0, ax2_y0 = 755, 118
+    ax2_w, ax2_h = 250, 210
+
+    def y_score(s):
+        return ax1_y1 - (s / 10.0) * ax1_h
 
     lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-        '<style>',
-        '  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }',
-        '  .title { font-size: 18px; font-weight: 700; fill: #0f172a; }',
-        '  .subtitle { font-size: 12px; fill: #475569; }',
-        '  .pkg { font-size: 12.5px; font-weight: 600; fill: #1e293b; }',
-        '  .eco { font-size: 10.5px; fill: #64748b; }',
-        '  .note { font-size: 11px; fill: #334155; }',
-        '  .note-alert { font-size: 11px; font-weight: 600; fill: #b91c1c; }',
-        '  .axis { font-size: 11px; fill: #475569; }',
-        '  .val { font-size: 10px; font-weight: 700; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }',
-        '</style>',
-        f'<rect width="{width}" height="{height}" fill="#ffffff" rx="8"/>',
-        f'<text x="24" y="34" class="title">Q3 Shared Dependencies: Direct Scorecard API vs. GUAC v1.1.0 (deps.dev)</text>',
-        f'<text x="24" y="54" class="subtitle">12-project Syft SBOM pilot (6 PyPI, 6 npm) | Comparing Dec 2026 live Scorecard API against GUAC 2026-08-24 cache</text>',
-        # Legend
-        '<circle cx="30" cy="78" r="5.5" fill="#2563eb"/>',
-        '<text x="42" y="82" class="axis">Direct Scorecard API (Dec 2026)</text>',
-        '<polygon points="240,72 246,78 240,84 234,78" fill="#ea580c"/>',
-        '<text x="252" y="82" class="axis">GUAC v1.1.0 deps.dev (2026-08-24)</text>',
-        '<line x1="472" y1="78" x2="494" y2="78" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>',
-        '<text x="500" y="82" class="axis">Score = 5.0 reference cutoff</text>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+        "<defs>",
+        '  <pattern id="hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">',
+        '    <line x1="0" y1="0" x2="0" y2="6" stroke="#b91c1c" stroke-width="1.2" opacity="0.55"/>',
+        "  </pattern>",
+        "</defs>",
+        "<style>",
+        '  text { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; fill: #111111; }',
+        "  .fig-title { font-size: 15px; font-weight: 700; }",
+        "  .panel-title { font-size: 12.5px; font-weight: 700; fill: #222222; }",
+        "  .tick { font-size: 10.5px; fill: #333333; }",
+        "  .val { font-size: 9.5px; font-weight: 600; fill: #222222; paint-order: stroke; stroke: #ffffff; stroke-width: 2.5px; stroke-linejoin: round; }",
+        "  .miss { font-size: 8.5px; font-weight: 700; fill: #991b1b; }",
+        "  .foot { font-size: 10px; fill: #444444; }",
+        "  .legend { font-size: 10.5px; fill: #222222; }",
+        "</style>",
+        f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+        # Main figure title
+        '<text x="24" y="30" class="fig-title">Shared Transitive Dependencies (12 Syft SBOMs): Direct Scorecard API vs. GUAC v1.1.0</text>',
+        # Panel A title
+        f'<text x="{ax1_x0}" y="62" class="panel-title">(a) Scorecard scores and missing/dropped repos across key shared deps</text>',
     ]
 
-    # Alternating row backgrounds first so grid lines and 5.0 cutoff stay continuous
-    chart_bottom = top_y + len(SELECTED) * row_h
-    for idx in range(len(SELECTED)):
-        if idx % 2 == 0:
-            ry = top_y + idx * row_h
-            lines.append(f'<rect x="16" y="{ry:.1f}" width="{width - 32}" height="{row_h}" fill="#f8fafc"/>')
+    # Panel A horizontal grid & Y ticks
+    for t in range(0, 11, 2):
+        ty = y_score(t)
+        lines.append(f'<line x1="{ax1_x0}" y1="{ty:.1f}" x2="{ax1_x0 + ax1_w}" y2="{ty:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
+        lines.append(f'<line x1="{ax1_x0 - 4}" y1="{ty:.1f}" x2="{ax1_x0}" y2="{ty:.1f}" stroke="#222222" stroke-width="1"/>')
+        lines.append(f'<text x="{ax1_x0 - 8}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{t}</text>')
 
-    # Grid lines 0..10
-    for tick in range(0, 11, 2):
-        tx = x_for(tick)
-        lines.append(f'<line x1="{tx:.1f}" y1="{top_y - 6}" x2="{tx:.1f}" y2="{chart_bottom}" stroke="#e2e8f0" stroke-width="1"/>')
-        lines.append(f'<text x="{tx:.1f}" y="{chart_bottom + 18}" text-anchor="middle" class="axis">{tick}</text>')
+    # Y-axis label
+    lines.append(
+        f'<text x="20" y="{ax1_y0 + ax1_h / 2:.1f}" text-anchor="middle" class="tick" '
+        f'transform="rotate(-90 20 {ax1_y0 + ax1_h / 2:.1f})">OpenSSF Scorecard (0-10)</text>'
+    )
 
-    # 5.0 vertical threshold line
-    x5 = x_for(5.0)
-    lines.append(f'<line x1="{x5:.1f}" y1="{top_y - 6}" x2="{x5:.1f}" y2="{chart_bottom}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4"/>')
-    lines.append(f'<text x="{x5:.1f}" y="{chart_bottom + 18}" text-anchor="middle" class="axis" style="fill:#dc2626;font-weight:600">5.0</text>')
-    lines.append(f'<text x="{margin_left + plot_w / 2:.1f}" y="{chart_bottom + 38}" text-anchor="middle" class="axis">OpenSSF Scorecard Aggregate Score (0 to 10)</text>')
+    # 5.0 reference dotted line
+    y5 = y_score(5.0)
+    lines.append(f'<line x1="{ax1_x0}" y1="{y5:.1f}" x2="{ax1_x0 + ax1_w}" y2="{y5:.1f}" stroke="#666666" stroke-width="1.2" stroke-dasharray="4,3"/>')
+    lines.append(f'<text x="{ax1_x0 + 6}" y="{y5 - 5:.1f}" text-anchor="start" class="foot">cutoff = 5.0</text>')
 
-    # Rows
-    for idx, (eco, pkg, note) in enumerate(SELECTED):
-        cy = top_y + idx * row_h + row_h / 2
+    # Panel A bars
+    n = len(PACKAGES)
+    slot_w = ax1_w / n
+    bar_w = 20
 
-        d_row = direct[(eco, pkg)]
-        g_row = guac[(eco, pkg)]
-        d_sc = parse_float(d_row["scorecard_score"])
-        g_sc = parse_float(g_row["guac_scorecard"])
+    for i, (eco, pkg, short_label) in enumerate(PACKAGES):
+        cx = ax1_x0 + (i + 0.5) * slot_w
+        d_sc = to_float(direct[(eco, pkg)]["scorecard_score"])
+        g_sc = to_float(guac[(eco, pkg)]["guac_scorecard"])
+        g_raw = guac[(eco, pkg)]["guac_scorecard"]
 
-        # Left label
-        lines.append(f'<text x="{margin_left - 14}" y="{cy - 1:.1f}" text-anchor="end" class="pkg">{escape(pkg)}</text>')
-        lines.append(f'<text x="{margin_left - 14}" y="{cy + 12:.1f}" text-anchor="end" class="eco">{escape(eco)}</text>')
-
-        # Connecting line if both scores exist
-        if d_sc is not None and g_sc is not None:
-            xd, xg = x_for(d_sc), x_for(g_sc)
-            lines.append(f'<line x1="{xd:.1f}" y1="{cy:.1f}" x2="{xg:.1f}" y2="{cy:.1f}" stroke="#94a3b8" stroke-width="2"/>')
-
-        # Direct API circle (blue)
+        # Direct API bar (left, muted teal)
+        bx1 = cx - bar_w - 1.5
         if d_sc is not None:
-            xd = x_for(d_sc)
-            lines.append(f'<circle cx="{xd:.1f}" cy="{cy:.1f}" r="6" fill="#2563eb"/>')
-            offset = -12 if (g_sc is not None and d_sc >= g_sc) else 15
-            if g_sc is None:
-                offset = -11
-            lines.append(f'<text x="{xd:.1f}" y="{cy + offset:.1f}" text-anchor="middle" class="val" fill="#1d4ed8">{d_sc:.1f}</text>')
+            by = y_score(d_sc)
+            bh = ax1_y1 - by
+            lines.append(f'<rect x="{bx1:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" fill="#2b6cb0" stroke="#1a365d" stroke-width="0.8"/>')
+            lines.append(f'<text x="{bx1 + bar_w/2:.1f}" y="{by - 4:.1f}" text-anchor="middle" class="val">{d_sc:.1f}</text>')
+        else:
+            # 404 stub
+            stub_h = 18
+            lines.append(f'<rect x="{bx1:.1f}" y="{ax1_y1 - stub_h:.1f}" width="{bar_w}" height="{stub_h}" fill="url(#hatch)" stroke="#991b1b" stroke-width="0.9"/>')
+            lines.append(f'<text x="{bx1 + bar_w/2:.1f}" y="{ax1_y1 - stub_h - 4:.1f}" text-anchor="middle" class="miss">404</text>')
 
-        # GUAC diamond (orange)
+        # GUAC bar (right, warm ochre)
+        bx2 = cx + 1.5
         if g_sc is not None:
-            xg = x_for(g_sc)
-            pts = f"{xg:.1f},{cy-6.5:.1f} {xg+6.5:.1f},{cy:.1f} {xg:.1f},{cy+6.5:.1f} {xg-6.5:.1f},{cy:.1f}"
-            lines.append(f'<polygon points="{pts}" fill="#ea580c"/>')
-            offset = 16 if (d_sc is not None and d_sc >= g_sc) else -11
-            if d_sc is None:
-                offset = -11
-            if d_sc is not None and abs(d_sc - g_sc) < 0.05:
-                offset = 16
-            lines.append(f'<text x="{xg:.1f}" y="{cy + offset:.1f}" text-anchor="middle" class="val" fill="#c2410c">{g_sc:.1f}</text>')
+            by = y_score(g_sc)
+            bh = ax1_y1 - by
+            lines.append(f'<rect x="{bx2:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" fill="#dd8428" stroke="#7c2d12" stroke-width="0.8"/>')
+            lines.append(f'<text x="{bx2 + bar_w/2:.1f}" y="{by - 4:.1f}" text-anchor="middle" class="val">{g_sc:.1f}</text>')
+        else:
+            stub_h = 18
+            lbl = "git://" if g_raw == "no_source" else "none"
+            lines.append(f'<rect x="{bx2:.1f}" y="{ax1_y1 - stub_h:.1f}" width="{bar_w}" height="{stub_h}" fill="url(#hatch)" stroke="#991b1b" stroke-width="0.9"/>')
+            lines.append(f'<text x="{bx2 + bar_w/2:.1f}" y="{ax1_y1 - stub_h - 4:.1f}" text-anchor="middle" class="miss">{lbl}</text>')
 
-        # Right annotation
-        is_alert = ("OSV" in note) or ("dropped" in note) or ("flips" in note)
-        cls = "note-alert" if is_alert else "note"
-        lines.append(f'<text x="{margin_left + plot_w + 16}" y="{cy + 4:.1f}" class="{cls}">{escape(note)}</text>')
+        # X tick and angled label
+        lines.append(f'<line x1="{cx:.1f}" y1="{ax1_y1}" x2="{cx:.1f}" y2="{ax1_y1 + 4}" stroke="#222222" stroke-width="1"/>')
+        lines.append(
+            f'<text x="{cx + 2:.1f}" y="{ax1_y1 + 14}" text-anchor="end" class="tick" '
+            f'transform="rotate(-32 {cx + 2:.1f} {ax1_y1 + 14})">{escape(short_label)}</text>'
+        )
 
-    lines.append('</svg>')
+    # Panel A crisp black L-axes
+    lines.append(f'<line x1="{ax1_x0}" y1="{ax1_y0}" x2="{ax1_x0}" y2="{ax1_y1}" stroke="#111111" stroke-width="1.2"/>')
+    lines.append(f'<line x1="{ax1_x0}" y1="{ax1_y1}" x2="{ax1_x0 + ax1_w}" y2="{ax1_y1}" stroke="#111111" stroke-width="1.2"/>')
+
+    # Panel A classic bordered legend box (top-left inside plot area)
+    lx, ly = ax1_x0 + 10, ax1_y0 + 6
+    lines.append(f'<rect x="{lx}" y="{ly}" width="252" height="62" fill="#ffffff" stroke="#888888" stroke-width="0.8"/>')
+    lines.append(f'<rect x="{lx + 8}" y="{ly + 8}" width="12" height="10" fill="#2b6cb0" stroke="#1a365d" stroke-width="0.8"/>')
+    lines.append(f'<text x="{lx + 26}" y="{ly + 17}" class="legend">Direct Scorecard API (Dec 2026)</text>')
+    lines.append(f'<rect x="{lx + 8}" y="{ly + 25}" width="12" height="10" fill="#dd8428" stroke="#7c2d12" stroke-width="0.8"/>')
+    lines.append(f'<text x="{lx + 26}" y="{ly + 34}" class="legend">GUAC v1.1.0 deps.dev (2026-08-24)</text>')
+    lines.append(f'<rect x="{lx + 8}" y="{ly + 42}" width="12" height="10" fill="url(#hatch)" stroke="#991b1b" stroke-width="0.8"/>')
+    lines.append(f'<text x="{lx + 26}" y="{ly + 51}" class="legend">Missing (404) or dropped (git:// #2866)</text>')
+
+    # Panel B (Right): Summary of all 31 shared dependencies
+    lines.append(f'<text x="{ax2_x0 - 25}" y="62" class="panel-title">(b) Coverage across all {total_shared} shared deps</text>')
+    lines.append(f'<text x="{ax2_x0 - 25}" y="80" class="foot">12 SBOMs ingested -> 714 IsDependency edges</text>')
+
+    summary_bars = [
+        ("Direct API scored", direct_scored, "#2b6cb0", "#1a365d"),
+        ("GUAC scored", guac_scored, "#dd8428", "#7c2d12"),
+        ("GUAC no Scorecard", guac_no_sc, "#9ca3af", "#4b5563"),
+        ("Dropped (git://)", guac_no_source, "#dc2626", "#7f1d1d"),
+    ]
+    row_step = 48
+    for idx, (label, count, fill, stroke) in enumerate(summary_bars):
+        ry = ax2_y0 + idx * row_step
+        bw = (count / float(total_shared)) * ax2_w
+        lines.append(f'<text x="{ax2_x0 - 25}" y="{ry - 5}" class="tick" style="font-weight:600">{escape(label)}</text>')
+        lines.append(f'<rect x="{ax2_x0 - 25}" y="{ry}" width="{ax2_w}" height="20" fill="#f3f4f6" stroke="#d1d5db" stroke-width="0.8"/>')
+        lines.append(f'<rect x="{ax2_x0 - 25}" y="{ry}" width="{bw:.1f}" height="20" fill="{fill}" stroke="{stroke}" stroke-width="0.8"/>')
+        pct = round(100 * count / total_shared)
+        lines.append(f'<text x="{ax2_x0 - 25 + bw + 6:.1f}" y="{ry + 14}" class="val">{count}/{total_shared} ({pct}%)</text>')
+
+    # Extra key finding box under Panel B
+    by_box = ax2_y0 + len(summary_bars) * row_step + 12
+    lines.append(f'<rect x="{ax2_x0 - 25}" y="{by_box}" width="278" height="72" fill="#fafafa" stroke="#cccccc" stroke-width="0.9"/>')
+    lines.append(f'<text x="{ax2_x0 - 16}" y="{by_box + 17}" class="val">Other live GUAC v1.1.0 checks:</text>')
+    lines.append(f'<text x="{ax2_x0 - 16}" y="{by_box + 33}" class="foot">- Syft CDX 1.7 rejected (0/12); 1.6 = 12/12</text>')
+    lines.append(f'<text x="{ax2_x0 - 16}" y="{by_box + 48}" class="foot">- 21 total npm repos dropped on git://</text>')
+    lines.append(f'<text x="{ax2_x0 - 16}" y="{by_box + 63}" class="foot">- py-dateutil flips 6.6 -> 4.4 on Aug cache</text>')
+
+    # Bottom footnotes
+    lines.append('<text x="24" y="486" class="foot">* debug is pulled by 4 of 6 unrelated npm roots (axios, eslint, express, mocha) yet dropped by GUAC git:// parser (#2866).</text>')
+    lines.append('<text x="24" y="502" class="foot">+ minimatch is version-split: mocha pulls 10.2.6 (2 active OSV GHSAs in GUAC), while eslint pulls 11.0.12 (0 OSV hits).</text>')
+
+    lines.append("</svg>")
 
     os.makedirs(os.path.dirname(OUT_SVG), exist_ok=True)
     with open(OUT_SVG, "w", encoding="utf-8") as f:
