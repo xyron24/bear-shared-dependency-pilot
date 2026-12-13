@@ -1,104 +1,75 @@
-# Q3 Shared Transitive Dependencies: Pilot Findings
+# Q3 Shared Dependencies & Depth Study: Pilot Findings
 
-Snapshot date: December 9-10, 2026
-Tools: Syft `v1.57.2`, OSV Batch API (`api.osv.dev`), PyPI/npm registries, OpenSSF Scorecard API (`api.securityscorecards.dev`)
+Snapshot dates: December 9-12, 2026
+Tools: Syft `v1.57.2`, OSV Batch API (`api.osv.dev`), PyPI/npm registries, `deps.dev`, OpenSSF Scorecard API (`api.securityscorecards.dev`), and live GUAC `v1.1.0`
 
-## 1. Sample and Summary Numbers
+## 1. Sample and Cross-Ecosystem Summary
 
-To test Question 3 of the BEAR inherited supply chain risk study (whether unrelated projects converge on the same weak transitive dependencies), I scanned 12 widely used packages across two ecosystems:
+To test Question 3 (shared weak points) and the Depth design question across multiple ecosystems, I scanned **18 widely used projects** across **3 ecosystems**:
 
-- **PyPI (6):** `requests`, `flask`, `fastapi`, `boto3`, `pytest`, `mkdocs`
+- **Go (6):** `gin`, `cobra`, `gh-cli`, `helm`, `caddy`, `prometheus`
 - **npm (6):** `express`, `axios`, `fastify`, `eslint`, `mocha`, `yargs`
+- **PyPI (6):** `requests`, `flask`, `fastapi`, `boto3`, `pytest`, `mkdocs`
 
-| Metric | npm (6 roots) | PyPI (6 roots) | Total (12 roots) |
-|---|---:|---:|---:|
-| Unique transitive dependencies | 218 | 38 | 256 |
-| Shared dependencies (2+ roots) | 24 | 7 | 31 |
-| Shared dependencies with version splits | 7 (29%) | 1 (14%) | 8 (26%) |
-| GitHub repo resolved (`HasSourceAt`) | 24 / 24 | 7 / 7 | 31 / 31 (100%) |
-| Scorecard API returned a score | 16 / 24 | 6 / 7 | 22 / 31 (71%) |
-| Scorecard API returned `404` | 8 / 24 (33%) | 1 / 7 (14%) | 9 / 31 (29%) |
-| Scored shared deps below `5.0` | 8 / 16 (50%) | 0 / 6 (0%) | 8 / 22 (36%) |
-| Median Scorecard score (scored deps) | 4.9 (2.3 - 7.9) | 8.0 (5.9 - 8.8) | - |
-| Shared deps with active OSV hits | 1 | 0 | 1 |
+| Metric | Go (6 roots) | npm (6 roots) | PyPI (6 roots) | Total (18 roots) |
+|---|---:|---:|---:|---:|
+| Unique dependencies | 518 | 218 | 38 | 774 |
+| Shared dependencies (2+ roots) | 163 | 24 | 7 | 194 |
+| Shared deps with version splits | 86 (53%) | 7 (29%) | 1 (14%) | 94 (48%) |
+| Depth: `transitive_only` (depth 2+) | 84 (52%) | 17 (71%) | 1 (14%) | 102 (53%) |
+| Depth: `mixed` (direct + transitive) | 69 (42%) | 6 (25%) | 2 (29%) | 77 (40%) |
+| Depth: `direct_only` (depth 1) | 10 (6%) | 1 (4%) | 4 (57%) | 15 (8%) |
+| Direct Scorecard API scored | 139 / 163 | 16 / 24 | 5 / 7 | 160 / 194 (82%) |
+| Scored shared deps below `5.0` | 39 / 139 (28%) | 8 / 16 (50%) | 0 / 5 (0%) | 47 / 160 (29%) |
+| Median Scorecard (direct API) | 6.9 (2.0 - 9.4) | 4.9 (2.3 - 7.9) | 8.7 (6.6 - 8.8) | - |
+| Shared deps with active OSV hits | 3 | 1 | 0 | 4 |
 
-Full datasets: `data/shared_inventory.csv` (all 256 deps) and `data/shared_weak_points.csv` (all 31 shared deps).
+![Shared Dependencies Across Go, npm, and PyPI: Direct Scorecard vs GUAC v1.1.0](charts/q3_shared_risk.png)
 
-## 2. Finding 1: High Fan-In Meets Low Scorecard in npm
+Full datasets: `data/shared_inventory.csv` (774 deps), `data/shared_weak_points.csv` (194 shared deps), and `data/guac_comparison.csv` (Direct API vs. live GUAC `v1.1.0`).
 
-In the npm sample, the single most widely shared dependency (`debug`, pulled by 4 of the 6 unrelated roots) has one of the lowest Scorecard scores in the dataset (`2.8 / 10`). Across the 16 scored shared npm dependencies, half score below `5.0`, and all 8 of those have `Maintained <= 1`.
+## 2. Finding 1: High Fan-In Meets Low Scorecard in Go and npm
 
-| Ecosystem | Package | Roots | Versions | Scorecard | Maintained | Code-Review | Branch-Protection | OSV Advisories |
-|---|---|---:|---|---:|---:|---:|---:|---|
-| npm | `debug` | 4 (`axios`, `eslint`, `express`, `mocha`) | `4.4.3` | 2.8 | 1 | 4 | 0 | 0 |
-| npm | `ms` | 4 (`axios`, `eslint`, `express`, `mocha`) | `2.1.3` | 5.0 | 0 | 10 | -1 | 0 |
-| npm | `fast-deep-equal` | 2 (`eslint`, `fastify`) | `3.1.3` | 2.3 | 0 | 2 | 0 | 0 |
-| npm | `json-schema-traverse` | 2 (`eslint`, `fastify`) | `0.4.1`, `1.0.0` | 3.0 | 0 | 2 | 0 | 0 |
-| npm | `get-intrinsic` | 2 (`axios`, `express`) | `1.3.0` | 3.8 | 0 | 0 | -1 | 0 |
-| npm | `gopd` | 2 (`axios`, `express`) | `1.2.0` | 3.8 | 0 | 0 | -1 | 0 |
-| npm | `has-symbols` | 2 (`axios`, `express`) | `1.1.0` | 3.8 | 0 | 0 | -1 | 0 |
-| npm | `function-bind` | 2 (`axios`, `express`) | `1.1.2` | 4.5 | 0 | 1 | 0 | 0 |
-| npm | `ajv` | 2 (`eslint`, `fastify`) | `6.15.0`, `8.20.0` | 4.8 | 0 | 8 | -1 | 0 |
-| npm | `minimatch` | 2 (`eslint`, `mocha`) | `10.2.6`, `11.0.12` | 6.1 | 10 | 0 | 3 | 2 (on `10.2.6` only) |
+Across both Go and npm, widely shared utility packages frequently carry low Scorecard scores (`< 5.0`), even when imported by flagship repositories:
 
-By contrast, in this PyPI sample, all 6 scored shared dependencies (`packaging`, `idna`, `urllib3`, `markupsafe`, `python-dateutil`, `jinja2`) sit between `5.9` and `8.8` (median `8.0`).
+| Ecosystem | Package | Roots (Direct / Trans.) | Versions | Direct Scorecard | Maintained | OSV Advisories |
+|---|---|---|---:|---:|---:|---|
+| Go | `github.com/mattn/go-isatty` | 5 (`d=2, t=3`) | 2 | 3.2 | 0 | 0 |
+| Go | `github.com/inconshreveable/mousetrap` | 4 (`d=1, t=3`) | 1 | 2.1 | 0 | 0 |
+| Go | `github.com/cespare/xxhash/v2` | 4 (`d=2, t=2`) | 1 | 3.0 | 0 | 0 |
+| Go | `github.com/mitchellh/copystructure` | 4 (`d=0, t=4`) | 1 | 3.2 | 0 | 0 |
+| Go | `github.com/go-logr/stdr` | 4 (`d=0, t=4`) | 1 | 3.3 | 0 | 0 |
+| Go | `go.opentelemetry.io/otel/sdk/log` | 2 (`d=0, t=2`) | 2 | 9.4 | 10 | 2 (on `v0.22.0` only) |
+| npm | `debug` | 4 (`d=3, t=1`) | 1 | 2.8 | 1 | 0 |
+| npm | `fast-deep-equal` | 2 (`d=1, t=1`) | 1 | 2.3 | 0 | 0 |
+| npm | `json-schema-traverse` | 2 (`d=0, t=2`) | 2 | 3.0 | 0 | 0 |
+| npm | `minimatch` | 2 (`d=2, t=0`) | 2 | 6.1 | 10 | 2 (on `10.2.6` only) |
 
-One important caveat: a `Maintained = 0` score on tiny, stable utility packages (such as `ms` or `has-symbols`) can mean feature-complete code rather than abandonment. Overall scores work best as a screening signal alongside OSV and repo context, not as a list for blaming maintainers.
+One important caveat for fair reporting: a `Maintained = 0` score on small, stable utility packages (like `mousetrap`, `ms`, or `has-symbols`) often reflects feature-complete code rather than neglect. Scores should be paired with OSV status and ecosystem context, never used as a maintainer blame list.
 
-## 3. Finding 2: Version Splits Hide Shared Risk Unless Both Levels Are Tracked
+## 3. Finding 2: Stopping at Depth 1 Misses Over Half of Shared Dependencies
 
-Out of 31 shared packages across both ecosystems, **8 (26%) are pulled at different versions across roots**:
+Comparing direct (depth 1) vs. transitive (depth 2+) dependencies across all 194 shared packages directly answers the Depth design question:
 
-- **npm (7):** `ajv` (`6.15.0` vs `8.20.0`), `cookie` (`0.7.2` vs `2.0.2`), `ipaddr.js` (`1.9.1` vs `2.5.0`), `json-schema-traverse` (`0.4.1` vs `1.0.0`), `mime-db` (`1.52.0` vs `1.54.0`), `mime-types` (`2.1.35` vs `3.0.2`), and `minimatch` (`10.2.6` vs `11.0.12`)
-- **PyPI (1):** `python-dateutil` (`2.9.0.post0` in `boto3` vs `4.0.0` in `mkdocs`)
+- **102 of 194 shared dependencies (53%) are `transitive_only`** (71% in npm, 52% in Go, 14% in PyPI). Stopping at direct dependencies misses all 102 of them, including **21 low-Scorecard (`< 5.0`) transitive-only shared packages** (such as `copystructure`, `go-logr/stdr`, `modern-go/concurrent`, and `json-schema-traverse`).
+- **Transitive risk is not only low-Scorecard packages:** `go.opentelemetry.io/otel/sdk/log` is 100% transitive-only (`d=0, t=2`), scores `9.4 / 10` on Scorecard (`Maintained = 10`), yet carries **2 active OSV advisories** (`GHSA-q7gw-24fr-5p69`, `GO-2026-6974`) on `v0.22.0`.
 
-`minimatch` shows why Q3 needs both package-level and version-level tracking at the same time:
+## 4. Finding 3: All 4 OSV-Affected Shared Packages Are Version-Split
 
-- `mocha` resolves `pkg:npm/minimatch@10.2.6`, which returns **2 active OSV advisories** (`GHSA-c859-jr93-m5j4` and `GHSA-g3hv-75wg-m249`), even on a fresh install today and despite a `6.1` Scorecard score (`Maintained = 10`).
-- `eslint` resolves `pkg:npm/minimatch@11.0.12`, which returns **0 OSV advisories**.
+Across the 194 shared dependencies, **94 (48%) appear at multiple versions across roots** (53% in Go, 29% in npm, 14% in PyPI). Notably, **all 4 of the 4 OSV-affected shared packages have cross-root version splits**:
 
-If an analysis groups only by exact versioned PURL (`PkgVersion`), all 8 version-split packages drop to `root_count = 1` and vanish as shared dependencies. On the other hand, if vulnerabilities are collapsed to the package name (`PkgName`), `eslint` gets falsely flagged for `10.2.6`'s advisories.
+- **`golang.org/x/net`** (5 Go roots, 4 versions): `v0.60.0` carries 4 active Go advisories (`GO-2026-6860`, `GO-2026-6866`, `GO-2026-7051`, `GO-2026-7052`), `v0.62.0` and `v0.63.0` carry 2, and the latest version carries 0.
+- **`golang.org/x/crypto`** (5 Go roots, 3 versions): `v0.57.0` and `v0.58.0` carry `GO-2026-5932`; newer version carries 0.
+- **`go.opentelemetry.io/otel/sdk/log`** (2 Go roots, 2 versions): `v0.22.0` carries 2 advisories; newer version carries 0.
+- **`npm/minimatch`** (2 npm roots, 2 versions): `mocha` pulls `10.2.6` (2 active GHSAs) while `eslint` pulls `11.0.12` (0 advisories).
 
-## 4. Finding 3: `HasSourceAt` Resolved 100%, Yet 29% Still Had No Scorecard
+Grouping strictly by version-pinned PURL (`PkgVersion`) hides 48% of shared dependencies, while collapsing vulnerabilities onto `PkgName` falsely taints patched roots. In GUAC, tracking fan-in and `HasSourceAt` at `PkgName` while keeping `CertifyVuln` strictly on `PkgVersion` prevents both errors.
 
-Every shared package in this sample (`31 / 31`) exposed a valid GitHub repository URL in PyPI or npm metadata. Even so, **9 of the 31 repos (29%) returned HTTP `404`** from the public OpenSSF Scorecard API:
+## 5. Live GUAC v1.1.0 Ingestion Findings
 
-- **npm (8):** `call-bind-apply-helpers`, `dunder-proto`, `es-define-property`, `es-errors`, `es-object-atoms`, `get-proto`, `hasown`, `math-intrinsics` (all shared between `axios` and `express`)
-- **PyPI (1):** `pallets/click` (shared between `flask` and `mkdocs`)
+Ingesting all 18 Syft SBOMs into a live local GUAC `v1.1.0` server produced `1,525` `IsDependency` edges, `1,038` `HasSourceAt` mappings, `535` `CertifyScorecard` records, and `921` `CertifyVuln` records, and surfaced four concrete pipeline issues (full details in [guac/README.md](guac/README.md)):
 
-Reporting Scorecard coverage alongside risk counts keeps those missing repos from looking like "no risk found."
-
-## 5. Mapping This Model Into GUAC
-
-In a full-scale study across hundreds of packages, CSV joins become hard to maintain. The same two-level logic maps directly onto GUAC's graph schema:
-
-1. **Ingest Syft SBOMs** via `guacone collect files sboms/` to create `HasSBOM` and version-pinned `IsDependency` edges (`PkgVersion -> PkgVersion`).
-2. **Keep `CertifyVuln` on `PkgVersion`** (from OSV) so `minimatch@10.2.6` and `minimatch@11.0.12` keep distinct advisory sets.
-3. **Roll up Q3 blast radius and Scorecard via `PkgName -> HasSourceAt -> Src -> CertifyScorecard`**, counting distinct root `HasSBOM` targets that reach the same `PkgName` across any version.
-
-Example GraphQL pattern for inspecting Scorecard posture on a resolved shared repository in GUAC:
-
-```graphql
-{
-  scorecards(
-    scorecardSpec: {
-      source: { namespace: "github.com/debug-js", name: "debug" }
-    }
-  ) {
-    source {
-      namespaces { namespace names { name } }
-    }
-    scorecard {
-      timeScanned
-      aggregateScore
-      checks { check score }
-    }
-  }
-}
-```
-
-## 6. Limitations and Next Steps
-
-- **Small sample size:** 12 roots is enough to validate the pipeline and surface real edge cases, not enough for ecosystem-wide generalizations.
-- **Fresh lockfiles only:** Resolving fresh dependencies today produces far fewer OSV hits than real-world pinned lockfiles that have aged in production.
-- **Next step:** Run this ingestion flow end-to-end against a local GUAC instance (`guacone collect` + OSV/Scorecard certifiers) on a larger stratified sample across ecosystems.
+1. **Syft `v1.57.2` CycloneDX `1.7` rejected (`0/18`)** by released `guacone v1.1.0` (`cyclonedx-go v0.9.2`) until pinned to `1.6`.
+2. **Legacy `git://` URLs silently drop 21 npm repos** (including `debug`, `has-symbols`, and `balanced-match`) in GUAC's `depsdevclient`. Filed upstream as `guacsec/guac#3362` with fix PR `guacsec/guac#3363`.
+3. **Stale `deps.dev` Scorecard cache (`2026-08-24`)** flips both PyPI (`python-dateutil`: `6.6` -> `4.4`) and Go (`fatih/color`: `4.6` -> `5.4`) packages across a `5.0` cutoff.
+4. **Canonical non-GitHub Go hosts (`go.googlesource.com/*`)** resolve `HasSourceAt` in GUAC for `golang.org/x/*` and `google.golang.org/protobuf` but return `no_scorecard` because OpenSSF Scorecard indexes the GitHub mirrors (`github.com/golang/*`).
