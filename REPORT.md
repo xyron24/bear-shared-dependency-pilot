@@ -73,3 +73,13 @@ Ingesting all 18 Syft SBOMs into a live local GUAC `v1.1.0` server produced `1,5
 2. **Legacy `git://` URLs silently drop 21 npm repos** (including `debug`, `has-symbols`, and `balanced-match`) in GUAC's `depsdevclient`. Filed upstream as `guacsec/guac#3362` with fix PR `guacsec/guac#3363`.
 3. **Stale `deps.dev` Scorecard cache (`2026-08-24`)** flips both PyPI (`python-dateutil`: `6.6` -> `4.4`) and Go (`fatih/color`: `4.6` -> `5.4`) packages across a `5.0` cutoff.
 4. **Canonical non-GitHub Go hosts (`go.googlesource.com/*`)** resolve `HasSourceAt` in GUAC for `golang.org/x/*` and `google.golang.org/protobuf` but return `no_scorecard` because OpenSSF Scorecard indexes the GitHub mirrors (`github.com/golang/*`).
+
+## 6. Q2 Check: Do Well-Scored Roots Inherit Weak or Vulnerable Dependencies?
+
+To connect the shared-dependency analysis back to Q2, `scripts/check_root_q2.py` fetches live OpenSSF Scorecards for all 18 root repositories and joins them against their `< 5.0` shared dependencies and version-pinned OSV hits (`data/root_q2_summary.csv`):
+
+- **17 of 18 roots returned a Scorecard on their canonical GitHub slug** (`fastapi/fastapi` returns 404 on the Scorecard API while its former org slug `tiangolo/fastapi` scores `6.9`, illustrating org-rename missing data).
+- **7 of 12 high-scoring roots (`>= 7.0`, 58%) inherit `< 5.0` or OSV-affected shared dependencies** (and **10 of 15** at `>= 6.0`, 67%):
+  - **Go (4 of 4 `>= 7.0`):** `helm` (`9.2`) pulls 26 shared deps `< 5.0` (min `2.0`); `prometheus` (`8.8`) pulls 24; `caddy` (`8.3`) pulls 24 `< 5.0` plus 3 version-pinned OSV-affected shared deps (`x/crypto@v0.58.0`, `x/net@v0.62.0`, `otel/sdk/log@v0.22.0`); `gh-cli` (`7.4`) pulls 21 `< 5.0` plus `x/net@v0.63.0`.
+  - **npm (3 of 4 `>= 7.0`):** `express` (`8.9`) and `axios` (`7.4`) each pull 5 shared deps `< 5.0` (min `2.8`, `debug`); `fastify` (`8.4`) pulls 3 `< 5.0` (min `2.3`, `fast-deep-equal`). At `>= 6.0`, `mocha` (`6.2`) pulls vulnerable `minimatch@10.2.6` while `eslint` (`6.6`) pulls clean `11.0.12`.
+  - **PyPI (0 of 4 `>= 7.0`):** `requests` (`7.7`), `pytest` (`7.9`), `boto3` (`7.4`), and `flask` (`7.1`) had no `< 5.0` or OSV-affected shared deps in this snapshot (lowest shared dep was `python-dateutil` at `6.6` live, though GUAC's stale cache scored it `4.4`).
