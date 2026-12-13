@@ -1,6 +1,6 @@
 # Real GraphQL queries run against a local GUAC v1.1.0 server
 # (guacgql --gql-backend=keyvalue --kv-store=memmap) after ingesting
-# the 12 Syft CycloneDX 1.6 SBOMs with --add-vuln-on-ingest --add-depsdev-on-ingest.
+# the 18 Syft CycloneDX 1.6 SBOMs with --add-vuln-on-ingest --add-depsdev-on-ingest.
 
 # 1. Verify ingested SBOMs
 query ListSBOMs {
