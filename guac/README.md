@@ -34,6 +34,30 @@ In GUAC's `internal/client/depsdevclient/deps_dev_client.go`, both `collectAddit
 
 I filed this upstream as https://github.com/guacsec/guac/issues/3362 and opened fix PR https://github.com/guacsec/guac/pull/3363 (normalizing `git://` to SPDX `git+git://` inside `depsdevclient` with offline unit tests, keeping `VcsToSrc` unchanged).
 
+#### Before vs. After Verification on Live GUAC (`main` `b4de1c8` vs. PR `#3363` `2e5ac7f`)
+
+To verify the end-to-end impact of PR `#3363` without confounding changes from `v1.1.0`, `scripts/compare_guac_pr3363.py` ingests all 18 raw Syft CycloneDX `1.7` SBOMs into two fresh in-memory `guacgql` servers: once with unpatched `guacone` built from `main` (`b4de1c8`), and once with `guacone` built from PR `#3363` (`2e5ac7f`). Both builds ingest CycloneDX `1.7` natively with no down-versioning:
+
+| Metric (18 SBOMs, CycloneDX 1.7) | `main` (`b4de1c8`) | PR `#3363` (`2e5ac7f`) | Delta |
+|---|---:|---:|---:|
+| `HasSBOM` | 18 | 18 | 0 |
+| `IsDependency` | 1,525 | 1,525 | 0 |
+| `HasSourceAt` | 1,038 | 1,064 | **+26** |
+| `CertifyScorecard` | 535 | 555 | **+20** |
+| `CertifyVuln` | 921 | 921 | 0 |
+| `git://` parse errors (log lines / unique URLs) | 26 / 21 | **0 / 0** | **-26 / -21** |
+
+Why `+26` `HasSourceAt` edges and `+20` new `CertifyScorecard` records from 21 unique `git://` URLs: `npm/ipaddr.js` appears at two versions across our roots (`1.9.1` in `express` uses bare `git://`, while `2.5.0` in `fastify` already used `https://`), so PR `#3363` restored the missing `HasSourceAt` link on `1.9.1` while adding 20 net-new repository Scorecards (full list in `data/guac_pr3363_recovered.csv`).
+
+**Non-random selection bias in unpatched GUAC:** **17 of the 20 newly recovered npm packages (85%) score below 5.0** in `deps.dev` Scorecard (down to `agent-base` at `1.6`, `json-stable-stringify-without-jsonify` at `1.9`, `delayed-stream` / `levn` at `2.0`, and shared `debug` at `2.6`). Because legacy `git://` metadata clusters in older, less-maintained packages, unpatched GUAC systematically hides weak npm dependencies and directly changes GUAC-only Q2 answers:
+
+| npm Root (Live Root Scorecard) | GUAC Shared Deps Scored | GUAC Shared Deps `< 5.0` | GUAC Min Shared Scorecard |
+|---|---:|---:|---|
+| `express` (`8.9`) | `9 -> 11` | `4 -> 6` | `3.8` (`get-intrinsic`) -> **`2.6` (`debug`)** |
+| `axios` (`7.4`) | `7 -> 9` | `4 -> 6` | `3.8` (`get-intrinsic`) -> **`2.6` (`debug`)** |
+| `mocha` (`6.2`) | `3 -> 5` | **`0 -> 1`** | `5.0` (`ms`) -> **`2.6` (`debug`)** |
+| `eslint` (`6.6`) | `6 -> 8` | `3 -> 4` | `2.3` (`fast-deep-equal`) -> `2.3` (`fast-deep-equal`) |
+
 ### 3. Stale Scorecard cache in GUAC (`deps.dev`) shifts threshold outcomes in both PyPI and Go
 Every Scorecard ingested through `guacone --add-depsdev-on-ingest` had `timeScanned = 2026-08-24` (about 3.5 months older than live `api.securityscorecards.dev`). That lag flips packages across a `< 5.0` cutoff in both directions:
 

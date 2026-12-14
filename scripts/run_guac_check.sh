@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Runs a local in-memory GUAC v1.1.0 GraphQL server, ingests the 12 Syft SBOMs
+# Runs a local in-memory GUAC v1.1.0 GraphQL server, ingests the 18 Syft SBOMs
 # (down-versioned from CycloneDX 1.7 to 1.6 for guac v1.1.0 compatibility),
 # runs OSV + deps.dev enrichment, and compares GUAC output against direct APIs.
 #

@@ -45,7 +45,7 @@ Queries OSV batch API per exact PURL across all 194 shared dependencies (310 PUR
 ./scripts/run_guac_check.sh
 ```
 
-Ingests all 18 SBOMs into a local in-memory GUAC `v1.1.0` server (`--add-vuln-on-ingest --add-depsdev-on-ingest`), queries the live GraphQL endpoint via `scripts/query_guac_q3.py`, and writes `data/guac_comparison.csv`. Running this live surfaced the `git://` `SOURCE_REPO` drop in `depsdevclient`, reported in `guacsec/guac#3362` with fix PR `guacsec/guac#3363`.
+Ingests all 18 SBOMs into a local in-memory GUAC `v1.1.0` server (`--add-vuln-on-ingest --add-depsdev-on-ingest`), queries the live GraphQL endpoint via `scripts/query_guac_q3.py`, and writes `data/guac_comparison.csv`. Running this live surfaced the `git://` `SOURCE_REPO` drop in `depsdevclient`, reported in `guacsec/guac#3362` with fix PR `guacsec/guac#3363`. To reproduce the exact `main` (`b4de1c8`) vs. PR `#3363` (`2e5ac7f`) GraphQL comparison across all 18 CycloneDX `1.7` SBOMs (recovering `+26` `HasSourceAt` edges and `+20` Scorecards, `17/20` under `5.0`), run `python3 scripts/compare_guac_pr3363.py`.
 
 ### 5. Check Q2 (root project Scorecards vs. inherited shared deps) and run offline tests
 
@@ -67,3 +67,4 @@ Fetches live OpenSSF Scorecards for all 18 root projects, joins them against `< 
 - Enriched 194 shared dependencies (`root_count >= 2`): `data/shared_weak_points.csv`
 - Q2 root Scorecards vs. inherited shared risk: `data/root_q2_summary.csv`
 - Direct API vs. GUAC `v1.1.0` comparison: `data/guac_comparison.csv`
+- Live GUAC `main` vs. PR `#3363` recovered npm packages: `data/guac_pr3363_recovered.csv`
